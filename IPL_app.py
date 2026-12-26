@@ -24,7 +24,7 @@ col1, col2 = st.columns(2)
 with col1:
     batting_team = st.selectbox('Select Batting Team (Chasing)', sorted(teams))
 with col2:
-    bowling_team = st.selectbox('Select Bowling Team (Defending)', sorted(teams))
+    bowling_team = st.selectbox('Select Bowling Team (Defending)', sorted(teams), index=1)
 
 # Important: If your model trained on 'venue' instead of 'city', change the variable name here
 city = st.selectbox('Select Host City', sorted(cities))
@@ -43,6 +43,12 @@ with col5:
 
 # 5. Run the Prediction Logic
 if st.button('Predict Probability'):
+    if batting_team == bowling_team:
+        st.warning('Choose two different teams.')
+        st.stop()
+    if int(round((overs - int(overs)) * 10)) > 5:
+        st.warning('Overs use cricket notation: after 3.5 comes 4.0.')
+        st.stop()
     
     # Calculate live features
     runs_left = target - score
@@ -84,10 +90,9 @@ if st.button('Predict Probability'):
 
         # Display beautifully
         st.markdown("---")
-        st.header("Match Prediction Prediction")
+        st.header("Match Prediction")
         st.subheader(f"🟢 {batting_team} Win Chance: **{round(win_prob * 100)}%**")
         st.subheader(f"🔴 {bowling_team} Win Chance: **{round(loss_prob * 100)}%**")
         
     except Exception as e:
         st.error(f"Prediction Error: {e}")
-        st.info("Tip: If it says a column is missing (like 'venue'), change the dictionary key in the code from 'city' to 'venue'.")
